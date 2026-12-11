@@ -1,0 +1,31 @@
+name: Check & Build Rust Core for iOS
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ios-core:
+    runs-on: macos-latest
+
+    steps:
+      - name: Tải source code
+        uses: actions/checkout@v4
+
+      - name: Cài đặt Rust và target iOS (ARM64)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios
+
+      - name: Kiểm tra biên dịch thư viện lõi cho iOS
+        run: cargo check --lib --target aarch64-apple-ios
+
+      - name: Build file thư viện tĩnh (.a)
+        run: cargo build --release --lib --target aarch64-apple-ios
+
+      - name: Lưu file .a ra Artifacts để kiểm tra
+        uses: actions/upload-artifact@v4
+        with:
+          name: ytm-rs-ios-staticlib
+          path: target/aarch64-apple-ios/release/libytm_rs_core.a
